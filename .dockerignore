@@ -1,0 +1,8 @@
+node_modules
+dist
+logs
+.gitignore
+.gitmodules
+Dockerfile
+Jenkinsfile
+*.groovy

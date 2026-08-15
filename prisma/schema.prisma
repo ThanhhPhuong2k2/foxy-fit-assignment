@@ -1,0 +1,60 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "postgresql"
+    // url      = env("DATABASE_URL")
+}
+
+// Product model
+model Product {
+    id        Int      @id @default(autoincrement())
+    name      String   @db.VarChar(255)
+    price     BigInt // Store price in cents (e.g., 100000 = 1000.00)
+    stock     Int      @default(0)
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    // Relations
+    orderItems OrderItem[]
+
+    @@index([createdAt])
+}
+
+// Order model
+model Order {
+    id          Int      @id @default(autoincrement())
+    totalAmount BigInt // Store amount in cents
+    status      String   @default("PENDING") @db.VarChar(50)
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+
+    // Relations
+    items OrderItem[]
+
+    @@index([status])
+    @@index([createdAt])
+}
+
+// OrderItem model - junction table
+model OrderItem {
+    id        Int      @id @default(autoincrement())
+    orderId   Int
+    productId Int
+    quantity  Int
+    unitPrice BigInt // Price at time of checkout, stored in cents
+    subtotal  BigInt // quantity * unitPrice, stored in cents
+    createdAt DateTime @default(now())
+
+    // Relations
+    order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+    product Product @relation(fields: [productId], references: [id])
+
+    @@unique([orderId, productId])
+    @@index([orderId])
+    @@index([productId])
+}
